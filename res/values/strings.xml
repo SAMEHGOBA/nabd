@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">نبض</string>
+    <string name="tagline">أخبار من كل المصادر</string>
+    <string name="tab_mixed">موجز</string>
+    <string name="tab_sources">المصادر</string>
+    <string name="tab_saved">المحفوظات</string>
+    <string name="all">الكل</string>
+    <string name="refresh">تحديث</string>
+    <string name="settings">الإعدادات</string>
+    <string name="pull_hint">اسحب للتحديث</string>
+    <string name="release_hint">أفلت للتحديث</string>
+    <string name="loading">جارٍ تحميل الأخبار…</string>
+    <string name="empty_title">لا توجد أخبار بعد</string>
+    <string name="empty_body">لم نتمكن من جلب أي خبر الآن. تأكد من اتصالك بالإنترنت ثم حدّث.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="offline_note">أنت غير متصل — تُعرض آخر نسخة محفوظة</string>
+    <string name="save">حفظ</string>
+    <string name="unsave">إزالة الحفظ</string>
+    <string name="saving_toast">جارٍ تنزيل نسخة للقراءة دون اتصال…</string>
+    <string name="saved_toast">تم الحفظ للقراءة دون اتصال</string>
+    <string name="removed_toast">تمت الإزالة من المحفوظات</string>
+    <string name="open_browser">فتح في المتصفح</string>
+    <string name="share">مشاركة</string>
+    <string name="back">رجوع</string>
+    <string name="no_browser">لا يوجد تطبيق متصفح</string>
+    <string name="saved_empty_title">لا شيء محفوظ بعد</string>
+    <string name="saved_empty_body">اضغط أيقونة الحفظ على أي خبر ليُقرأ لاحقًا دون اتصال.</string>
+    <string name="saved_offline_note">نسخة محفوظة — تعمل دون اتصال</string>
+    <string name="reader_error">تعذّر فتح الصفحة. تحقق من الاتصال أو افتح الخبر في المتصفح.</string>
+    <string name="settings_title">المصادر والإعدادات</string>
+    <string name="settings_hint">اختر المواقع التي تظهر في موجزك. ما تخفيه لن يُجلب أصلًا.</string>
+    <string name="settings_all">تفعيل الكل</string>
+    <string name="settings_none">إخفاء الكل</string>
+    <string name="about_title">عن التطبيق</string>
+    <string name="about_body">نبض يقرأ خلاصات المواقع الإخبارية مباشرة ويعرضها في مكان واحد. كل خبر يبقى ملك ناشره، والضغط عليه يفتح صفحته الأصلية. لا حسابات، ولا تتبّع، ولا إعلانات.</string>
+    <string name="version_line">الإصدار %1$s</string>
+    <string name="sources_count">%1$d مصدرًا مفعّلًا</string>
+    <string name="saved_count">%1$d محفوظًا</string>
+    <string name="no_sources_on">اختر مصدرًا واحدًا على الأقل من الإعدادات</string>
+    <string name="fetch_failed">تعذّر التحديث. تُعرض آخر نسخة متاحة.</string>
+    <string name="now">الآن</string>
+    <string name="saved_partial">تم الحفظ، لكن تعذّر تنزيل نسخة كاملة للقراءة دون اتصال</string>
+</resources>

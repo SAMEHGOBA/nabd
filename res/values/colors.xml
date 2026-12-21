@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FFFFFFFF</color>
+    <color name="surface">#FFF4F6F9</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="text">#FF0E1B2C</color>
+    <color name="text2">#FF62748A</color>
+    <color name="divider">#FFE4E9F0</color>
+    <color name="accent">#FF0B5D7A</color>
+    <color name="accent2">#FFC9942B</color>
+    <color name="chipBg">#FFEEF2F7</color>
+    <color name="chipSel">#FF0E1B2C</color>
+    <color name="chipText">#FF33475F</color>
+    <color name="chipTextSel">#FFFFFFFF</color>
+    <color name="pill">#FF0E1B2C</color>
+    <color name="ripple">#22000000</color>
+</resources>
