@@ -1,137 +1,185 @@
 package app.nabd.news;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
-import java.util.TimeZone;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
+/* loaded from: classes.dex */
 public class Dates {
+    private static final java.lang.String[] PATTERNS = {"EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss z", "EEE, d MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm Z", "dd MMM yyyy HH:mm:ss Z", "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd'T'HH:mm:ss.SSSZ", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd"};
+    private static final java.util.regex.Pattern HAS_ARABIC = java.util.regex.Pattern.compile("[\\u0600-\\u06FF]");
+    private static final java.lang.String[] MONTHS_SHORT = {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
 
-    private static final String[] PATTERNS = {
-            "EEE, dd MMM yyyy HH:mm:ss Z",
-            "EEE, dd MMM yyyy HH:mm:ss z",
-            "EEE, d MMM yyyy HH:mm:ss Z",
-            "EEE, dd MMM yyyy HH:mm Z",
-            "dd MMM yyyy HH:mm:ss Z",
-            "yyyy-MM-dd'T'HH:mm:ssZ",
-            "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
-            "yyyy-MM-dd HH:mm:ss",
-            "yyyy-MM-dd"
-    };
-
-    private static final Pattern HAS_ARABIC = Pattern.compile("[\\u0600-\\u06FF]");
-
-    public static long parse(String raw) {
-        if (raw == null) return 0L;
-        String s = raw.trim();
-        if (s.isEmpty()) return 0L;
-        if (HAS_ARABIC.matcher(s).find()) {
-            long t = parseArabic(s);
-            if (t > 0) return t;
+    public static long parse(java.lang.String str) {
+        if (str == null) {
+            return 0L;
         }
-        String iso = s;
-        if (iso.endsWith("Z") && iso.contains("T")) iso = iso.substring(0, iso.length() - 1) + "+0000";
-        for (String p : PATTERNS) {
+        java.lang.String trim = str.trim();
+        if (trim.isEmpty()) {
+            return 0L;
+        }
+        if (HAS_ARABIC.matcher(trim).find()) {
+            long parseArabic = parseArabic(trim);
+            if (parseArabic > 0) {
+                return parseArabic;
+            }
+        }
+        if (trim.endsWith("Z") && trim.contains("T")) {
+            trim = trim.substring(0, trim.length() - 1) + "+0000";
+        }
+        for (java.lang.String str2 : PATTERNS) {
             try {
-                SimpleDateFormat f = new SimpleDateFormat(p, Locale.US);
-                f.setLenient(true);
-                if (p.contains("HH:mm:ssZ") && iso.endsWith("+0000")) f.setTimeZone(TimeZone.getTimeZone("UTC"));
-                Date d = f.parse(iso);
-                if (d != null) {
-                    long t = d.getTime();
-                    if (t > 946684800000L) return t;
+                java.text.SimpleDateFormat simpleDateFormat = new java.text.SimpleDateFormat(str2, java.util.Locale.US);
+                simpleDateFormat.setLenient(true);
+                if (str2.contains("HH:mm:ssZ") && trim.endsWith("+0000")) {
+                    simpleDateFormat.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
                 }
-            } catch (Exception ignored) {
+                java.util.Date parse = simpleDateFormat.parse(trim);
+                if (parse != null) {
+                    long time = parse.getTime();
+                    if (time > 946684800000L) {
+                        return time;
+                    }
+                } else {
+                    continue;
+                }
+            } catch (java.lang.Exception e) {
             }
         }
         return 0L;
     }
 
-    private static long parseArabic(String s) {
-        String t = s.replace("،", " ").replace(",", " ").replace("\u00a0", " ");
-        int day = 0, mon = 0, year = 0;
-        Matcher m = Pattern.compile("(\\d{1,2})\\s*([\\u0600-\\u06FF]{3,})\\s*(\\d{4})").matcher(t);
-        if (m.find()) {
-            day = Integer.parseInt(m.group(1));
-            mon = monthOf(m.group(2));
-            year = Integer.parseInt(m.group(3));
+    private static long parseArabic(java.lang.String str) {
+        int i;
+        int i2;
+        int i3;
+        int i4;
+        int i5;
+        boolean z;
+        int i6;
+        int i7;
+        java.lang.String replace = str.replace("،", " ").replace(",", " ").replace(" ", " ");
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(\\d{1,2})\\s*([\\u0600-\\u06FF]{3,})\\s*(\\d{4})").matcher(replace);
+        if (!matcher.find()) {
+            i = 0;
+            i2 = 0;
+            i3 = 0;
+        } else {
+            i2 = java.lang.Integer.parseInt(matcher.group(1));
+            i3 = monthOf(matcher.group(2));
+            i = java.lang.Integer.parseInt(matcher.group(3));
         }
-        if (mon == 0) {
-            Matcher m2 = Pattern.compile("(\\d{1,2})\\s*([A-Za-z]{3,})\\s*(\\d{4})").matcher(t);
-            if (m2.find()) {
+        if (i3 == 0) {
+            java.util.regex.Matcher matcher2 = java.util.regex.Pattern.compile("(\\d{1,2})\\s*([A-Za-z]{3,})\\s*(\\d{4})").matcher(replace);
+            if (matcher2.find()) {
                 try {
-                    day = Integer.parseInt(m2.group(1));
-                    year = Integer.parseInt(m2.group(3));
-                    Date d = new SimpleDateFormat("dd MMM yyyy", Locale.US).parse(day + " " + m2.group(2) + " " + year);
-                    if (d != null) {
-                        Calendar c = Calendar.getInstance();
-                        c.setTime(d);
-                        mon = c.get(Calendar.MONTH) + 1;
+                    i2 = java.lang.Integer.parseInt(matcher2.group(1));
+                    i = java.lang.Integer.parseInt(matcher2.group(3));
+                    java.util.Date parse = new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.US).parse(i2 + " " + matcher2.group(2) + " " + i);
+                    if (parse != null) {
+                        java.util.Calendar calendar = java.util.Calendar.getInstance();
+                        calendar.setTime(parse);
+                        i3 = calendar.get(2) + 1;
                     }
-                } catch (Exception ignored) {
+                    i4 = i;
+                    i5 = i2;
+                } catch (java.lang.Exception e) {
+                    i4 = i;
+                    i5 = i2;
                 }
+                if (i5 != 0 || i3 == 0 || i4 == 0) {
+                    return 0L;
+                }
+                java.util.regex.Matcher matcher3 = java.util.regex.Pattern.compile("(\\d{1,2}):(\\d{2})").matcher(replace);
+                if (!matcher3.find()) {
+                    z = false;
+                    i6 = 0;
+                    i7 = 0;
+                } else {
+                    i6 = java.lang.Integer.parseInt(matcher3.group(1));
+                    int parseInt = java.lang.Integer.parseInt(matcher3.group(2));
+                    java.lang.String trim = replace.substring(matcher3.end()).trim();
+                    if (trim.isEmpty() || trim.charAt(0) != 1605) {
+                        i7 = parseInt;
+                        z = false;
+                    } else {
+                        i7 = parseInt;
+                        z = true;
+                    }
+                }
+                if (z && i6 < 12) {
+                    i6 += 12;
+                }
+                int i8 = (z || i6 != 12) ? i6 : 0;
+                java.util.Calendar calendar2 = java.util.Calendar.getInstance();
+                calendar2.clear();
+                calendar2.set(i4, i3 - 1, i5, i8, i7, 0);
+                return calendar2.getTimeInMillis();
             }
         }
-        if (day == 0 || mon == 0 || year == 0) return 0L;
-        int hour = 0, minute = 0;
-        boolean pm = false;
-        Matcher tm = Pattern.compile("(\\d{1,2}):(\\d{2})").matcher(t);
-        if (tm.find()) {
-            hour = Integer.parseInt(tm.group(1));
-            minute = Integer.parseInt(tm.group(2));
-            String tail = t.substring(tm.end()).trim();
-            if (!tail.isEmpty()) {
-                char ch = tail.charAt(0);
-                if (ch == 'م') pm = true;
-            }
+        i4 = i;
+        i5 = i2;
+        return i5 != 0 ? 0L : 0L;
+    }
+
+    private static int monthOf(java.lang.String str) {
+        if (str.startsWith("ينا")) {
+            return 1;
         }
-        if (pm && hour < 12) hour += 12;
-        if (!pm && hour == 12) hour = 0;
-        Calendar c = Calendar.getInstance();
-        c.clear();
-        c.set(year, mon - 1, day, hour, minute, 0);
-        return c.getTimeInMillis();
+        if (str.startsWith("فبر")) {
+            return 2;
+        }
+        if (str.startsWith("مار")) {
+            return 3;
+        }
+        if (str.startsWith("أبريل") || str.startsWith("ابريل") || str.startsWith("إبريل")) {
+            return 4;
+        }
+        if (str.startsWith("ماي")) {
+            return 5;
+        }
+        if (str.startsWith("يون")) {
+            return 6;
+        }
+        if (str.startsWith("يول")) {
+            return 7;
+        }
+        if (str.startsWith("أغس") || str.startsWith("اغس")) {
+            return 8;
+        }
+        if (str.startsWith("سبت")) {
+            return 9;
+        }
+        if (str.startsWith("أكت") || str.startsWith("اكت")) {
+            return 10;
+        }
+        if (str.startsWith("نوف")) {
+            return 11;
+        }
+        return str.startsWith("ديس") ? 12 : 0;
     }
 
-    private static int monthOf(String name) {
-        if (name.startsWith("ينا")) return 1;
-        if (name.startsWith("فبر")) return 2;
-        if (name.startsWith("مار")) return 3;
-        if (name.startsWith("أبريل") || name.startsWith("ابريل") || name.startsWith("إبريل")) return 4;
-        if (name.startsWith("ماي")) return 5;
-        if (name.startsWith("يون")) return 6;
-        if (name.startsWith("يول")) return 7;
-        if (name.startsWith("أغس") || name.startsWith("اغس")) return 8;
-        if (name.startsWith("سبت")) return 9;
-        if (name.startsWith("أكت") || name.startsWith("اكت")) return 10;
-        if (name.startsWith("نوف")) return 11;
-        if (name.startsWith("ديس")) return 12;
-        return 0;
-    }
-
-    private static final String[] MONTHS_SHORT = {
-            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-    };
-
-    public static String ago(long ts) {
-        if (ts <= 0) return "";
-        long diff = System.currentTimeMillis() - ts;
-        if (diff < 0) diff = 0;
-        long min = diff / 60000L;
-        if (min < 1) return "الآن";
-        if (min < 60) return "قبل " + min + " د";
-        long hours = min / 60;
-        if (hours < 24) return "قبل " + hours + " س";
-        long days = hours / 24;
-        if (days == 1) return "أمس";
-        if (days < 7) return "قبل " + days + " أيام";
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(ts);
-        String d = String.valueOf(c.get(Calendar.DAY_OF_MONTH));
-        return d + " " + MONTHS_SHORT[c.get(Calendar.MONTH)];
+    public static java.lang.String ago(long j) {
+        if (j <= 0) {
+            return "";
+        }
+        long currentTimeMillis = java.lang.System.currentTimeMillis() - j;
+        long j2 = (currentTimeMillis >= 0 ? currentTimeMillis : 0L) / 60000;
+        if (j2 < 1) {
+            return "الآن";
+        }
+        if (j2 < 60) {
+            return "قبل " + j2 + " د";
+        }
+        long j3 = j2 / 60;
+        if (j3 < 24) {
+            return "قبل " + j3 + " س";
+        }
+        long j4 = j3 / 24;
+        if (j4 == 1) {
+            return "أمس";
+        }
+        if (j4 < 7) {
+            return "قبل " + j4 + " أيام";
+        }
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        calendar.setTimeInMillis(j);
+        return java.lang.String.valueOf(calendar.get(5)) + " " + MONTHS_SHORT[calendar.get(2)];
     }
 }

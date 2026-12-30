@@ -1,0 +1,44 @@
+نبض 1.5.1 - source snapshot
+===========================
+
+WHAT THIS IS
+  The app.nabd.news 1.5.1 source, recovered from the signed 1.5.1 APK
+  (sha256 133aba60d67b8352ce7234db2df7ea42f790fdb2b23d75218969e58a7fc89b4f)
+  with a Java decompiler. It is not the original authored source: local
+  variable names are lost and the code is machine-written.
+
+  It is here so the public repo stops describing 1.2.0. It is NOT a buildable
+  Gradle project: no build files, no dependencies, no signing config.
+
+WHAT IT CONTAINS
+  src/    31 Java classes (decompiled, matching the 1.5.1 bytecode)
+  res/    decoded resources (layouts, drawables, values, mipmaps)
+  assets/ fonts (Almarai-Bold.ttf)
+  AndroidManifest.xml
+
+WHAT CHANGED IN 1.5.1 vs 1.5.0
+  Updater      update check now runs on app open and on resume, throttled to
+               once every 6 hours (preference "last_check"); the update card
+               is placed inside the main layout instead of overlaying the
+               header; a manual check reports its result in every case
+               ("you are on the latest version <name> (<code>)", "no release
+               found", "no APK asset in the release", "cannot reach GitHub").
+  MainActivity calls Updater.check() from onResume as well as onCreate.
+  SettingsActivity  new "شوف التحديث" row under the version line that forces
+               a check and clears the throttle + the dismissed marker.
+  layouts      activity_main gains an empty @id/updateSlot container between
+               the chip row and the list; activity_settings gains @id/checkUpdate.
+  Version 1.5.1 / versionCode 7.
+
+WHAT CHANGED IN 1.5.0 vs 1.4.0
+  MainActivity  refreshes on every open and on resume when data is older than
+                60 seconds.
+  Catalog       Google AI feed replaces the dead DeepMind feed; TechCrunch AI added.
+  Store         AI seeding key bumped so the new AI source turns on by itself.
+
+HOW A FUTURE BUILD SHOULD BE DONE
+  Do not rebuild from a decompiled tree if you can avoid it. Take the newest
+  signed APK from the releases page, decode it with apktool, patch, rebuild,
+  zipalign, and sign with the app's own keystore (see the private key repo).
+  That path keeps every feature; rebuilding from an old tree silently drops
+  whatever was added to the APK since.

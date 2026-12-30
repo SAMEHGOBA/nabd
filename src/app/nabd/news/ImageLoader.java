@@ -1,81 +1,83 @@
 package app.nabd.news;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.os.Handler;
-import android.os.Looper;
-import android.util.LruCache;
-import android.widget.ImageView;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
+/* loaded from: classes.dex */
 public class ImageLoader {
+    private static app.nabd.news.ImageLoader instance;
+    private final java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(3);
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final android.util.LruCache<java.lang.String, android.graphics.Bitmap> cache = new android.util.LruCache<java.lang.String, android.graphics.Bitmap>(java.lang.Math.max(4096, ((int) (java.lang.Runtime.getRuntime().maxMemory() / 1024)) / 8)) { // from class: app.nabd.news.ImageLoader.1
+        /* JADX INFO: Access modifiers changed from: protected */
+        @Override // android.util.LruCache
+        public int sizeOf(java.lang.String str, android.graphics.Bitmap bitmap) {
+            return bitmap.getByteCount() / 1024;
+        }
+    };
 
-    private static ImageLoader instance;
-
-    public static synchronized ImageLoader get() {
-        if (instance == null) instance = new ImageLoader();
-        return instance;
+    public static synchronized app.nabd.news.ImageLoader get() {
+        app.nabd.news.ImageLoader imageLoader;
+        synchronized (app.nabd.news.ImageLoader.class) {
+            if (instance == null) {
+                instance = new app.nabd.news.ImageLoader();
+            }
+            imageLoader = instance;
+        }
+        return imageLoader;
     }
-
-    private final LruCache<String, Bitmap> cache;
-    private final ExecutorService pool = Executors.newFixedThreadPool(3);
-    private final Handler main = new Handler(Looper.getMainLooper());
 
     private ImageLoader() {
-        int max = (int) (Runtime.getRuntime().maxMemory() / 1024);
-        cache = new LruCache<String, Bitmap>(Math.max(4096, max / 8)) {
-            @Override
-            protected int sizeOf(String key, Bitmap value) {
-                return value.getByteCount() / 1024;
-            }
-        };
     }
 
-    public void load(final String url, final ImageView view) {
-        if (url == null || url.length() == 0) {
-            view.setTag(null);
-            view.setImageDrawable(null);
+    public void load(final java.lang.String str, final android.widget.ImageView imageView) {
+        if (str == null || str.length() == 0) {
+            imageView.setTag(null);
+            imageView.setImageDrawable(null);
             return;
         }
-        Bitmap cached = cache.get(url);
-        if (cached != null) {
-            view.setTag(url);
-            view.setImageBitmap(cached);
-            return;
-        }
-        view.setTag(url);
-        view.setImageDrawable(null);
-        pool.execute(new Runnable() {
-            @Override
-            public void run() {
-                final Bitmap bmp = fetch(url);
-                if (bmp != null) cache.put(url, bmp);
-                main.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (url.equals(view.getTag()) && bmp != null) view.setImageBitmap(bmp);
+        android.graphics.Bitmap bitmap = this.cache.get(str);
+        if (bitmap != null) {
+            imageView.setTag(str);
+            imageView.setImageBitmap(bitmap);
+        } else {
+            imageView.setTag(str);
+            imageView.setImageDrawable(null);
+            this.pool.execute(new java.lang.Runnable() { // from class: app.nabd.news.ImageLoader.2
+                @Override // java.lang.Runnable
+                public void run() {
+                    final android.graphics.Bitmap fetch = app.nabd.news.ImageLoader.this.fetch(str);
+                    if (fetch != null) {
+                        app.nabd.news.ImageLoader.this.cache.put(str, fetch);
                     }
-                });
-            }
-        });
+                    app.nabd.news.ImageLoader.this.main.post(new java.lang.Runnable() { // from class: app.nabd.news.ImageLoader.2.1
+                        @Override // java.lang.Runnable
+                        public void run() {
+                            if (!str.equals(imageView.getTag()) || fetch == null) {
+                                return;
+                            }
+                            imageView.setImageBitmap(fetch);
+                        }
+                    });
+                }
+            });
+        }
     }
 
-    private Bitmap fetch(String url) {
+    /* JADX INFO: Access modifiers changed from: private */
+    public android.graphics.Bitmap fetch(java.lang.String str) {
         try {
-            byte[] data = Http.bytes(url);
-            BitmapFactory.Options probe = new BitmapFactory.Options();
-            probe.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(data, 0, data.length, probe);
-            int scale = 1;
-            int w = probe.outWidth;
-            while (w > 0 && w / scale > 480) scale *= 2;
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inSampleSize = scale;
-            o.inPreferredConfig = Bitmap.Config.RGB_565;
-            return BitmapFactory.decodeByteArray(data, 0, data.length, o);
-        } catch (Throwable t) {
+            byte[] bytes = app.nabd.news.Http.bytes(str);
+            android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+            int i = 1;
+            options.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+            int i2 = options.outWidth;
+            while (i2 > 0 && i2 / i > 480) {
+                i *= 2;
+            }
+            android.graphics.BitmapFactory.Options options2 = new android.graphics.BitmapFactory.Options();
+            options2.inSampleSize = i;
+            options2.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
+            return android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options2);
+        } catch (java.lang.Throwable th) {
             return null;
         }
     }

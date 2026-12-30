@@ -1,209 +1,209 @@
 package app.nabd.news;
 
-import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Bundle;
-import android.view.View;
-import android.webkit.WebResourceError;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.ImageButton;
-import android.widget.TextView;
+/* loaded from: classes.dex */
+public class ReaderActivity extends android.app.Activity {
+    private android.widget.TextView banner;
+    private android.widget.ImageButton btnSave;
+    private android.view.View errorBox;
+    private android.view.View progress;
+    private android.webkit.WebView web;
+    private java.lang.String link = "";
+    private java.lang.String title = "";
+    private java.lang.String source = "";
+    private java.lang.String sourceId = "";
+    private java.lang.String image = "";
+    private java.lang.String category = "";
+    private long publishedAt = 0;
 
-public class ReaderActivity extends Activity {
-
-    private String link = "";
-    private String title = "";
-    private String source = "";
-    private String sourceId = "";
-    private String image = "";
-    private String category = "";
-    private long publishedAt = 0L;
-
-    private WebView web;
-    private View progress;
-    private View errorBox;
-    private TextView banner;
-    private ImageButton btnSave;
-
-    @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        setContentView(R.layout.activity_reader);
-        Ui.fonts(findViewById(android.R.id.content), this);
-
+    @Override // android.app.Activity
+    protected void onCreate(android.os.Bundle bundle) {
+        super.onCreate(bundle);
+        setContentView(app.nabd.news.R.layout.activity_reader);
+        app.nabd.news.Ui.fonts(findViewById(android.R.id.content), this);
         if (getIntent() != null) {
-            link = safe(getIntent().getStringExtra("link"));
-            title = safe(getIntent().getStringExtra("title"));
-            source = safe(getIntent().getStringExtra("source"));
-            sourceId = safe(getIntent().getStringExtra("sid"));
-            image = safe(getIntent().getStringExtra("image"));
-            category = safe(getIntent().getStringExtra("category"));
-            publishedAt = getIntent().getLongExtra("ts", 0L);
+            this.link = safe(getIntent().getStringExtra("link"));
+            this.title = safe(getIntent().getStringExtra("title"));
+            this.source = safe(getIntent().getStringExtra("source"));
+            this.sourceId = safe(getIntent().getStringExtra("sid"));
+            this.image = safe(getIntent().getStringExtra("image"));
+            this.category = safe(getIntent().getStringExtra("category"));
+            this.publishedAt = getIntent().getLongExtra("ts", 0L);
         }
+        android.widget.TextView textView = (android.widget.TextView) findViewById(app.nabd.news.R.id.readerSource);
+        android.widget.TextView textView2 = (android.widget.TextView) findViewById(app.nabd.news.R.id.readerTitle);
+        textView.setText(this.source);
+        textView2.setText(this.title);
+        this.btnSave = (android.widget.ImageButton) findViewById(app.nabd.news.R.id.btnSave);
+        this.banner = (android.widget.TextView) findViewById(app.nabd.news.R.id.banner);
+        this.progress = findViewById(app.nabd.news.R.id.webProgress);
+        this.errorBox = findViewById(app.nabd.news.R.id.errorBox);
+        this.web = (android.webkit.WebView) findViewById(app.nabd.news.R.id.web);
+        findViewById(app.nabd.news.R.id.btnBack).setOnClickListener(new android.view.View.OnClickListener() { // from class: app.nabd.news.ReaderActivity.1
+            @Override // android.view.View.OnClickListener
+            public void onClick(android.view.View view) {
+                app.nabd.news.ReaderActivity.this.finish();
+            }
+        });
+        this.btnSave.setOnClickListener(new android.view.View.OnClickListener() { // from class: app.nabd.news.ReaderActivity.2
+            @Override // android.view.View.OnClickListener
+            public void onClick(android.view.View view) {
+                app.nabd.news.ReaderActivity.this.toggleSave();
+            }
+        });
+        findViewById(app.nabd.news.R.id.btnShare).setOnClickListener(new android.view.View.OnClickListener() { // from class: app.nabd.news.ReaderActivity.3
+            @Override // android.view.View.OnClickListener
+            public void onClick(android.view.View view) {
+                app.nabd.news.ReaderActivity.this.share();
+            }
+        });
+        findViewById(app.nabd.news.R.id.btnOpen).setOnClickListener(new android.view.View.OnClickListener() { // from class: app.nabd.news.ReaderActivity.4
+            @Override // android.view.View.OnClickListener
+            public void onClick(android.view.View view) {
+                app.nabd.news.ReaderActivity.this.openInBrowser();
+            }
+        });
+        findViewById(app.nabd.news.R.id.btnRetry).setOnClickListener(new android.view.View.OnClickListener() { // from class: app.nabd.news.ReaderActivity.5
+            @Override // android.view.View.OnClickListener
+            public void onClick(android.view.View view) {
+                app.nabd.news.ReaderActivity.this.loadOriginal();
+            }
+        });
+        android.webkit.WebSettings settings = this.web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        settings.setMixedContentMode(2);
+        this.web.setBackgroundColor(app.nabd.news.Ui.isNight(this) ? -16117736 : -1);
+        this.web.setWebViewClient(new android.webkit.WebViewClient() { // from class: app.nabd.news.ReaderActivity.6
+            @Override // android.webkit.WebViewClient
+            public void onPageFinished(android.webkit.WebView webView, java.lang.String str) {
+                app.nabd.news.ReaderActivity.this.progress.setVisibility(8);
+            }
 
-        TextView srcView = (TextView) findViewById(R.id.readerSource);
-        TextView titleView = (TextView) findViewById(R.id.readerTitle);
-        srcView.setText(source);
-        titleView.setText(title);
-        btnSave = (ImageButton) findViewById(R.id.btnSave);
-        banner = (TextView) findViewById(R.id.banner);
-        progress = findViewById(R.id.webProgress);
-        errorBox = findViewById(R.id.errorBox);
-        web = (WebView) findViewById(R.id.web);
-
-        findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                finish();
-            }
-        });
-        btnSave.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                toggleSave();
-            }
-        });
-        findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                share();
-            }
-        });
-        findViewById(R.id.btnOpen).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                openInBrowser();
-            }
-        });
-        findViewById(R.id.btnRetry).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                loadOriginal();
-            }
-        });
-
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
-        s.setSupportZoom(true);
-        s.setBuiltInZoomControls(true);
-        s.setDisplayZoomControls(false);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        web.setBackgroundColor(Ui.isNight(this) ? 0xFF0A1018 : 0xFFFFFFFF);
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                progress.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request != null && request.isForMainFrame()) {
-                    progress.setVisibility(View.GONE);
-                    if (Store.hasHtml(ReaderActivity.this, link)) showSavedCopy();
-                    else showError();
+            @Override // android.webkit.WebViewClient
+            public void onReceivedError(android.webkit.WebView webView, android.webkit.WebResourceRequest webResourceRequest, android.webkit.WebResourceError webResourceError) {
+                if (webResourceRequest != null && webResourceRequest.isForMainFrame()) {
+                    app.nabd.news.ReaderActivity.this.progress.setVisibility(8);
+                    app.nabd.news.ReaderActivity readerActivity = app.nabd.news.ReaderActivity.this;
+                    if (app.nabd.news.Store.hasHtml(readerActivity, readerActivity.link)) {
+                        app.nabd.news.ReaderActivity.this.showSavedCopy();
+                    } else {
+                        app.nabd.news.ReaderActivity.this.showError();
+                    }
                 }
             }
         });
-
         updateSaveIcon();
         loadOriginal();
     }
 
-    private void loadOriginal() {
-        errorBox.setVisibility(View.GONE);
-        banner.setVisibility(View.GONE);
-        web.setVisibility(View.VISIBLE);
-        progress.setVisibility(View.VISIBLE);
-        if (link.length() == 0) {
+    /* JADX INFO: Access modifiers changed from: private */
+    public void loadOriginal() {
+        this.errorBox.setVisibility(8);
+        this.banner.setVisibility(8);
+        this.web.setVisibility(0);
+        this.progress.setVisibility(0);
+        if (this.link.length() == 0) {
+            showError();
+        } else {
+            this.web.loadUrl(this.link);
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void showSavedCopy() {
+        java.lang.String readHtml = app.nabd.news.Store.readHtml(this, this.link);
+        if (readHtml == null || readHtml.length() < 200) {
             showError();
             return;
         }
-        web.loadUrl(link);
+        this.errorBox.setVisibility(8);
+        this.web.setVisibility(0);
+        this.banner.setText(app.nabd.news.R.string.saved_offline_note);
+        this.banner.setVisibility(0);
+        this.web.loadDataWithBaseURL(this.link, readHtml, "text/html", "UTF-8", null);
     }
 
-    private void showSavedCopy() {
-        String html = Store.readHtml(this, link);
-        if (html == null || html.length() < 200) {
-            showError();
-            return;
-        }
-        errorBox.setVisibility(View.GONE);
-        web.setVisibility(View.VISIBLE);
-        banner.setText(R.string.saved_offline_note);
-        banner.setVisibility(View.VISIBLE);
-        web.loadDataWithBaseURL(link, html, "text/html", "UTF-8", null);
-    }
-
-    private void showError() {
-        web.setVisibility(View.GONE);
-        progress.setVisibility(View.GONE);
-        errorBox.setVisibility(View.VISIBLE);
+    /* JADX INFO: Access modifiers changed from: private */
+    public void showError() {
+        this.web.setVisibility(8);
+        this.progress.setVisibility(8);
+        this.errorBox.setVisibility(0);
     }
 
     private void updateSaveIcon() {
-        boolean saved = Store.isSaved(this, link);
-        btnSave.setImageResource(saved ? R.drawable.ic_bookmark_on : R.drawable.ic_bookmark);
-        btnSave.setColorFilter(getResources().getColor(saved ? R.color.accent2 : R.color.text, getTheme()));
+        boolean isSaved = app.nabd.news.Store.isSaved(this, this.link);
+        this.btnSave.setImageResource(isSaved ? app.nabd.news.R.drawable.ic_bookmark_on : app.nabd.news.R.drawable.ic_bookmark);
+        this.btnSave.setColorFilter(getResources().getColor(isSaved ? app.nabd.news.R.color.accent2 : app.nabd.news.R.color.text, getTheme()));
     }
 
-    private void toggleSave() {
-        if (Store.isSaved(this, link)) {
-            Store.unsave(this, link);
+    /* JADX INFO: Access modifiers changed from: private */
+    public void toggleSave() {
+        if (app.nabd.news.Store.isSaved(this, this.link)) {
+            app.nabd.news.Store.unsave(this, this.link);
             updateSaveIcon();
-            banner.setVisibility(View.GONE);
-            Ui.toast(this, getString(R.string.removed_toast));
+            this.banner.setVisibility(8);
+            app.nabd.news.Ui.toast(this, getString(app.nabd.news.R.string.removed_toast));
             return;
         }
-        final Article a = new Article();
-        a.link = link;
-        a.title = title;
-        a.sourceName = source;
-        a.sourceId = sourceId;
-        a.imageUrl = image;
-        a.category = category;
-        a.publishedAt = publishedAt;
-        a.id = link;
-        Store.saveArticle(this, a);
+        app.nabd.news.Article article = new app.nabd.news.Article();
+        article.link = this.link;
+        article.title = this.title;
+        article.sourceName = this.source;
+        article.sourceId = this.sourceId;
+        article.imageUrl = this.image;
+        article.category = this.category;
+        article.publishedAt = this.publishedAt;
+        article.id = this.link;
+        app.nabd.news.Store.saveArticle(this, article);
         updateSaveIcon();
-        Ui.toast(this, getString(R.string.saving_toast));
-        Offline.fetch(this, a, new Offline.Done() {
-            @Override
-            public void done(boolean ok) {
-                Ui.toast(ReaderActivity.this, getString(ok ? R.string.saved_toast : R.string.saved_partial));
+        app.nabd.news.Ui.toast(this, getString(app.nabd.news.R.string.saving_toast));
+        app.nabd.news.Offline.fetch(this, article, new app.nabd.news.Offline.Done() { // from class: app.nabd.news.ReaderActivity.7
+            @Override // app.nabd.news.Offline.Done
+            public void done(boolean z) {
+                app.nabd.news.ReaderActivity readerActivity = app.nabd.news.ReaderActivity.this;
+                app.nabd.news.Ui.toast(readerActivity, readerActivity.getString(z ? app.nabd.news.R.string.saved_toast : app.nabd.news.R.string.saved_partial));
             }
         });
     }
 
-    private void share() {
-        Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_TEXT, title + "\n" + link);
+    /* JADX INFO: Access modifiers changed from: private */
+    public void share() {
+        android.content.Intent intent = new android.content.Intent("android.intent.action.SEND");
+        intent.setType("text/plain");
+        intent.putExtra("android.intent.extra.TEXT", this.title + "\n" + this.link);
         try {
-            startActivity(Intent.createChooser(i, getString(R.string.share)));
-        } catch (Exception ignored) {
+            startActivity(android.content.Intent.createChooser(intent, getString(app.nabd.news.R.string.share)));
+        } catch (java.lang.Exception e) {
         }
     }
 
-    private void openInBrowser() {
+    /* JADX INFO: Access modifiers changed from: private */
+    public void openInBrowser() {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
-        } catch (ActivityNotFoundException e) {
-            Ui.toast(this, getString(R.string.no_browser));
-        } catch (Exception e) {
-            Ui.toast(this, getString(R.string.no_browser));
+            startActivity(new android.content.Intent("android.intent.action.VIEW", android.net.Uri.parse(this.link)));
+        } catch (android.content.ActivityNotFoundException e) {
+            app.nabd.news.Ui.toast(this, getString(app.nabd.news.R.string.no_browser));
+        } catch (java.lang.Exception e2) {
+            app.nabd.news.Ui.toast(this, getString(app.nabd.news.R.string.no_browser));
         }
     }
 
-    @Override
+    @Override // android.app.Activity
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        android.webkit.WebView webView = this.web;
+        if (webView == null || !webView.canGoBack()) {
+            super.onBackPressed();
+        } else {
+            this.web.goBack();
+        }
     }
 
-    private static String safe(String s) {
-        return s == null ? "" : s;
+    private static java.lang.String safe(java.lang.String str) {
+        return str == null ? "" : str;
     }
 }

@@ -1,68 +1,71 @@
 package app.nabd.news;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.Charset;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.GZIPInputStream;
-
+/* loaded from: classes.dex */
 public class Http {
+    private static final java.lang.String UA = "Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
 
-    private static final String UA =
-            "Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) "
-                    + "Chrome/120.0.0.0 Mobile Safari/537.36";
-
-    public static String text(String url) throws IOException {
-        return decode(bytes(url));
+    public static java.lang.String text(java.lang.String str) throws java.io.IOException {
+        return decode(bytes(str));
     }
 
-    public static byte[] bytes(String url) throws IOException {
-        HttpURLConnection c = null;
+    public static byte[] bytes(java.lang.String str) throws java.io.IOException {
+        java.net.HttpURLConnection httpURLConnection = null;
         try {
-            c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(20000);
-            c.setInstanceFollowRedirects(true);
-            c.setRequestProperty("User-Agent", UA);
-            c.setRequestProperty("Accept-Language", "ar,en;q=0.7");
-            c.setRequestProperty("Accept-Encoding", "gzip");
-            int code = c.getResponseCode();
-            if (code < 200 || code >= 300) throw new IOException("HTTP " + code);
-            InputStream in = c.getInputStream();
-            String enc = c.getContentEncoding();
-            if (enc != null && enc.toLowerCase().contains("gzip")) in = new GZIPInputStream(in);
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            int total = 0;
-            while ((n = in.read(buf)) > 0) {
-                total += n;
-                if (total > 6000000) break;
-                out.write(buf, 0, n);
+            java.net.HttpURLConnection httpURLConnection2 = (java.net.HttpURLConnection) new java.net.URL(str).openConnection();
+            try {
+                httpURLConnection2.setConnectTimeout(15000);
+                httpURLConnection2.setReadTimeout(20000);
+                httpURLConnection2.setInstanceFollowRedirects(true);
+                httpURLConnection2.setRequestProperty("User-Agent", UA);
+                httpURLConnection2.setRequestProperty("Accept-Language", "ar,en;q=0.7");
+                httpURLConnection2.setRequestProperty("Accept-Encoding", "gzip");
+                int responseCode = httpURLConnection2.getResponseCode();
+                if (responseCode < 200 || responseCode >= 300) {
+                    throw new java.io.IOException("HTTP " + responseCode);
+                }
+                java.io.InputStream inputStream = httpURLConnection2.getInputStream();
+                java.lang.String contentEncoding = httpURLConnection2.getContentEncoding();
+                if (contentEncoding != null && contentEncoding.toLowerCase().contains("gzip")) {
+                    inputStream = new java.util.zip.GZIPInputStream(inputStream);
+                }
+                java.io.ByteArrayOutputStream byteArrayOutputStream = new java.io.ByteArrayOutputStream();
+                byte[] bArr = new byte[8192];
+                int i = 0;
+                while (true) {
+                    int read = inputStream.read(bArr);
+                    if (read <= 0 || (i = i + read) > 6000000) {
+                        break;
+                    }
+                    byteArrayOutputStream.write(bArr, 0, read);
+                }
+                inputStream.close();
+                byte[] byteArray = byteArrayOutputStream.toByteArray();
+                if (httpURLConnection2 != null) {
+                    httpURLConnection2.disconnect();
+                }
+                return byteArray;
+            } catch (java.lang.Throwable th) {
+                th = th;
+                httpURLConnection = httpURLConnection2;
+                if (httpURLConnection != null) {
+                    httpURLConnection.disconnect();
+                }
+                throw th;
             }
-            in.close();
-            return out.toByteArray();
-        } finally {
-            if (c != null) c.disconnect();
+        } catch (java.lang.Throwable th2) {
+            th = th2;
         }
     }
 
-    public static String decode(byte[] b) {
-        String charset = "UTF-8";
-        String head = new String(b, 0, Math.min(b.length, 600), Charset.forName("ISO-8859-1"));
-        Matcher m = Pattern.compile("encoding=[\"']([A-Za-z0-9_\\-]+)[\"']").matcher(head);
-        if (m.find()) charset = m.group(1);
+    public static java.lang.String decode(byte[] bArr) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("encoding=[\"']([A-Za-z0-9_\\-]+)[\"']").matcher(new java.lang.String(bArr, 0, java.lang.Math.min(bArr.length, 600), java.nio.charset.Charset.forName("ISO-8859-1")));
         try {
-            return new String(b, Charset.forName(charset));
-        } catch (Exception e) {
+            return new java.lang.String(bArr, java.nio.charset.Charset.forName(matcher.find() ? matcher.group(1) : "UTF-8"));
+        } catch (java.lang.Exception e) {
             try {
-                return new String(b, "windows-1256");
-            } catch (Exception e2) {
-                return new String(b, Charset.forName("UTF-8"));
+                return new java.lang.String(bArr, "windows-1256");
+            } catch (java.lang.Exception e2) {
+                return new java.lang.String(bArr, java.nio.charset.Charset.forName("UTF-8"));
             }
         }
     }

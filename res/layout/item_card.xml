@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="?android:selectableItemBackground" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layoutDirection="rtl"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_width="fill_parent" android:layout_height="112.0dip">
+        <app.nabd.news.RoundedImageView android:id="@id/thumb" android:layout_width="fill_parent" android:layout_height="fill_parent" android:scaleType="centerCrop" />
+        <TextView android:textSize="30.0sp" android:textStyle="bold" android:textColor="#ffffffff" android:gravity="center" android:id="@id/thumbInitial" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+    </FrameLayout>
+    <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/text" android:ellipsize="end" android:id="@id/title" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:maxLines="3" android:minLines="2" android:lineSpacingMultiplier="1.22" />
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="7.0dip">
+        <TextView android:textSize="9.5sp" android:textStyle="bold" android:textColor="#ffffffff" android:ellipsize="end" android:id="@id/sourcePill" android:background="@drawable/bg_pill" android:paddingTop="2.0dip" android:paddingBottom="2.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:paddingStart="6.0dip" android:paddingEnd="6.0dip" />
+        <TextView android:textSize="8.5sp" android:textStyle="bold" android:textColor="@color/accent" android:id="@id/alsoBadge" android:background="@drawable/bg_chip" android:paddingTop="1.0dip" android:paddingBottom="1.0dip" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:paddingStart="5.0dip" android:paddingEnd="5.0dip" android:layout_marginStart="5.0dip" />
+        <TextView android:textSize="10.0sp" android:textColor="@color/text2" android:id="@id/time" android:layout_width="0.0dip" android:layout_height="wrap_content" android:maxLines="1" android:layout_weight="1.0" android:layout_marginStart="6.0dip" />
+        <ImageButton android:id="@id/btnSave" android:background="?android:selectableItemBackgroundBorderless" android:padding="4.0dip" android:layout_width="28.0dip" android:layout_height="28.0dip" android:src="@drawable/ic_bookmark" android:tint="@color/text2" android:contentDescription="@string/save" />
+    </LinearLayout>
+</LinearLayout>

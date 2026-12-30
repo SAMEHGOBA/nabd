@@ -1,34 +1,32 @@
 package app.nabd.news;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/* loaded from: classes.dex */
 public class Source {
-    public final String id;
-    public final String name;
-    public final String initial;
     public final int color;
-    public final List<Feed> feeds = new ArrayList<>();
+    public final java.util.List<app.nabd.news.Source.Feed> feeds = new java.util.ArrayList();
+    public final java.lang.String id;
+    public final java.lang.String initial;
+    public final java.lang.String name;
 
-    public Source(String id, String name, String initial, int color) {
-        this.id = id;
-        this.name = name;
-        this.initial = initial;
-        this.color = color;
+    public Source(java.lang.String str, java.lang.String str2, java.lang.String str3, int i) {
+        this.id = str;
+        this.name = str2;
+        this.initial = str3;
+        this.color = i;
     }
 
-    public Source feed(String url, String category) {
-        feeds.add(new Feed(url, category));
+    public app.nabd.news.Source feed(java.lang.String str, java.lang.String str2) {
+        this.feeds.add(new app.nabd.news.Source.Feed(str, str2));
         return this;
     }
 
     public static class Feed {
-        public final String url;
-        public final String category;
+        public final java.lang.String category;
+        public final java.lang.String url;
 
-        public Feed(String url, String category) {
-            this.url = url;
-            this.category = category;
+        public Feed(java.lang.String str, java.lang.String str2) {
+            this.url = str;
+            this.category = str2;
         }
     }
 }

@@ -1,60 +1,60 @@
 package app.nabd.news;
 
-import android.content.Context;
-import android.content.res.Configuration;
-import android.graphics.Typeface;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
-import android.widget.Toast;
-
+/* loaded from: classes.dex */
 public class Ui {
+    private static android.graphics.Typeface bold;
+    private static android.graphics.Typeface regular;
 
-    private static Typeface regular;
-    private static Typeface bold;
-
-    public static int dp(Context c, float v) {
-        return Math.round(v * c.getResources().getDisplayMetrics().density);
+    public static int dp(android.content.Context context, float f) {
+        return java.lang.Math.round(f * context.getResources().getDisplayMetrics().density);
     }
 
-    public static Typeface font(Context c, boolean isBold) {
-        if (isBold) {
-            if (bold == null) bold = load(c, "fonts/Almarai-Bold.ttf", Typeface.DEFAULT_BOLD);
+    public static android.graphics.Typeface font(android.content.Context context, boolean z) {
+        if (z) {
+            if (bold == null) {
+                bold = load(context, "fonts/Almarai-Bold.ttf", android.graphics.Typeface.DEFAULT_BOLD);
+            }
             return bold;
         }
-        if (regular == null) regular = load(c, "fonts/Almarai-Regular.ttf", Typeface.DEFAULT);
+        if (regular == null) {
+            regular = load(context, "fonts/Almarai-Regular.ttf", android.graphics.Typeface.DEFAULT);
+        }
         return regular;
     }
 
-    private static Typeface load(Context c, String path, Typeface fallback) {
+    private static android.graphics.Typeface load(android.content.Context context, java.lang.String str, android.graphics.Typeface typeface) {
         try {
-            return Typeface.createFromAsset(c.getAssets(), path);
-        } catch (Throwable t) {
-            return fallback;
+            return android.graphics.Typeface.createFromAsset(context.getAssets(), str);
+        } catch (java.lang.Throwable th) {
+            return typeface;
         }
     }
 
-    public static void fonts(View root, Context c) {
-        if (root == null) return;
-        if (root instanceof TextView) {
-            TextView t = (TextView) root;
-            Typeface cur = t.getTypeface();
-            boolean isBold = cur != null && cur.isBold();
-            t.setTypeface(font(c, isBold));
+    public static void fonts(android.view.View view, android.content.Context context) {
+        if (view == null) {
+            return;
         }
-        if (root instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) root;
-            for (int i = 0; i < g.getChildCount(); i++) fonts(g.getChildAt(i), c);
+        if (view instanceof android.widget.TextView) {
+            android.widget.TextView textView = (android.widget.TextView) view;
+            android.graphics.Typeface typeface = textView.getTypeface();
+            textView.setTypeface(font(context, typeface != null && typeface.isBold()));
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup viewGroup = (android.view.ViewGroup) view;
+            for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                fonts(viewGroup.getChildAt(i), context);
+            }
         }
     }
 
-    public static boolean isNight(Context c) {
-        int mode = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        return mode == Configuration.UI_MODE_NIGHT_YES;
+    public static boolean isNight(android.content.Context context) {
+        return (context.getResources().getConfiguration().uiMode & 48) == 32;
     }
 
-    public static void toast(Context c, String msg) {
-        if (msg == null || msg.length() == 0) return;
-        Toast.makeText(c, msg, Toast.LENGTH_SHORT).show();
+    public static void toast(android.content.Context context, java.lang.String str) {
+        if (str == null || str.length() == 0) {
+            return;
+        }
+        android.widget.Toast.makeText(context, str, 0).show();
     }
 }

@@ -1,36 +1,33 @@
 package app.nabd.news;
 
-import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
-
+/* loaded from: classes.dex */
 public class Offline {
 
     public interface Done {
-        void done(boolean ok);
+        void done(boolean z);
     }
 
-    public static void fetch(final Context context, final Article a, final Done done) {
-        final Context app = context.getApplicationContext();
-        final boolean dark = Ui.isNight(app);
-        final Handler main = new Handler(Looper.getMainLooper());
-        new Thread(new Runnable() {
-            @Override
+    public static void fetch(android.content.Context context, final app.nabd.news.Article article, final app.nabd.news.Offline.Done done) {
+        final android.content.Context applicationContext = context.getApplicationContext();
+        final boolean isNight = app.nabd.news.Ui.isNight(applicationContext);
+        final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        new java.lang.Thread(new java.lang.Runnable() { // from class: app.nabd.news.Offline.1
+            @Override // java.lang.Runnable
             public void run() {
-                boolean ok = false;
+                final boolean z = false;
                 try {
-                    String page = Http.text(a.link);
-                    String clean = Extractor.toHtml(page, a.title, a.sourceName, a.link, dark);
-                    Store.writeHtml(app, a.link, clean);
-                    ok = clean.length() > 800;
-                } catch (Throwable ignored) {
+                    java.lang.String html = app.nabd.news.Extractor.toHtml(app.nabd.news.Http.text(app.nabd.news.Article.this.link), app.nabd.news.Article.this.title, app.nabd.news.Article.this.sourceName, app.nabd.news.Article.this.link, isNight);
+                    app.nabd.news.Store.writeHtml(applicationContext, app.nabd.news.Article.this.link, html);
+                    if (html.length() > 800) {
+                        z = true;
+                    }
+                } catch (java.lang.Throwable th) {
                 }
-                final boolean result = ok;
                 if (done != null) {
-                    main.post(new Runnable() {
-                        @Override
+                    handler.post(new java.lang.Runnable() { // from class: app.nabd.news.Offline.1.1
+                        @Override // java.lang.Runnable
                         public void run() {
-                            done.done(result);
+                            done.done(z);
                         }
                     });
                 }
